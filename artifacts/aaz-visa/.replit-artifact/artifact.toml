@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "AAZ Visa Export"
+version = "1.0.0"
+id = "artifacts/aaz-visa"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 20760
+
+[services.development]
+run = "pnpm --filter @workspace/aaz-visa run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/aaz-visa", "run", "build" ]
+publicDir = "artifacts/aaz-visa/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "20760"
+BASE_PATH = "/"

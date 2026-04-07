@@ -10,6 +10,12 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: applications
+    description: Visa application operations
+  - name: admin
+    description: Admin panel operations
+  - name: analytics
+    description: Analytics and stats
 paths:
   /healthz:
     get:
@@ -24,6 +30,154 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /applications:
+    post:
+      operationId: submitApplication
+      tags: [applications]
+      summary: Submit a visa application
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateApplicationBody"
+      responses:
+        "201":
+          description: Application submitted successfully
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+    get:
+      operationId: listApplications
+      tags: [admin]
+      summary: List all applications (admin only)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [pending, processing, approved, rejected]
+      responses:
+        "200":
+          description: List of applications
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ApplicationList"
+        "401":
+          description: Unauthorized
+
+  /applications/{id}:
+    get:
+      operationId: getApplication
+      tags: [admin]
+      summary: Get a single application
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Application details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateApplicationStatus
+      tags: [admin]
+      summary: Update application status
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateApplicationStatusBody"
+      responses:
+        "200":
+          description: Application updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Application"
+
+  /admin/login:
+    post:
+      operationId: adminLogin
+      tags: [admin]
+      summary: Admin login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AdminLoginBody"
+      responses:
+        "200":
+          description: Login successful
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminLoginResponse"
+        "401":
+          description: Invalid credentials
+
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [analytics]
+      summary: Get admin dashboard stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /analytics/visitor:
+    post:
+      operationId: trackVisitor
+      tags: [analytics]
+      summary: Track a page visitor
+      responses:
+        "200":
+          description: Visitor tracked
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/VisitorResponse"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +188,184 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    Application:
+      type: object
+      properties:
+        id:
+          type: integer
+        fullName:
+          type: string
+        mobile:
+          type: string
+        countryCode:
+          type: string
+        email:
+          type: string
+        visaType:
+          type: string
+        destination:
+          type: string
+        passportPhotoUrl:
+          type: string
+          nullable: true
+        passportFrontUrl:
+          type: string
+          nullable: true
+        passportBackUrl:
+          type: string
+          nullable: true
+        status:
+          type: string
+          enum: [pending, processing, approved, rejected]
+        applicationNumber:
+          type: string
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+      required:
+        - id
+        - fullName
+        - mobile
+        - countryCode
+        - email
+        - visaType
+        - destination
+        - status
+        - applicationNumber
+        - createdAt
+        - updatedAt
+
+    CreateApplicationBody:
+      type: object
+      properties:
+        fullName:
+          type: string
+          minLength: 2
+        mobile:
+          type: string
+        countryCode:
+          type: string
+          default: "+91"
+        email:
+          type: string
+          format: email
+        visaType:
+          type: string
+        destination:
+          type: string
+        passportPhotoUrl:
+          type: string
+          nullable: true
+        passportFrontUrl:
+          type: string
+          nullable: true
+        passportBackUrl:
+          type: string
+          nullable: true
+      required:
+        - fullName
+        - mobile
+        - countryCode
+        - email
+        - visaType
+        - destination
+
+    UpdateApplicationStatusBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [pending, processing, approved, rejected]
+      required:
+        - status
+
+    ApplicationList:
+      type: object
+      properties:
+        applications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Application"
+        total:
+          type: integer
+        page:
+          type: integer
+        totalPages:
+          type: integer
+      required:
+        - applications
+        - total
+        - page
+        - totalPages
+
+    AdminLoginBody:
+      type: object
+      properties:
+        password:
+          type: string
+      required:
+        - password
+
+    AdminLoginResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        token:
+          type: string
+        message:
+          type: string
+      required:
+        - success
+        - token
+        - message
+
+    AdminStats:
+      type: object
+      properties:
+        totalApplications:
+          type: integer
+        pendingApplications:
+          type: integer
+        approvedApplications:
+          type: integer
+        rejectedApplications:
+          type: integer
+        totalVisitors:
+          type: integer
+        todayVisitors:
+          type: integer
+        successRate:
+          type: number
+        recentApplications:
+          type: array
+          items:
+            $ref: "#/components/schemas/Application"
+      required:
+        - totalApplications
+        - pendingApplications
+        - approvedApplications
+        - rejectedApplications
+        - totalVisitors
+        - todayVisitors
+        - successRate
+        - recentApplications
+
+    VisitorResponse:
+      type: object
+      properties:
+        totalVisitors:
+          type: integer
+      required:
+        - totalVisitors

@@ -14,3 +14,163 @@ import * as zod from "zod";
 export const HealthCheckResponse = zod.object({
   status: zod.string(),
 });
+
+/**
+ * @summary Submit a visa application
+ */
+export const submitApplicationBodyFullNameMin = 2;
+
+export const submitApplicationBodyCountryCodeDefault = `+91`;
+
+export const SubmitApplicationBody = zod.object({
+  fullName: zod.string().min(submitApplicationBodyFullNameMin),
+  mobile: zod.string(),
+  countryCode: zod.string().default(submitApplicationBodyCountryCodeDefault),
+  email: zod.string().email(),
+  visaType: zod.string(),
+  destination: zod.string(),
+  passportPhotoUrl: zod.string().nullish(),
+  passportFrontUrl: zod.string().nullish(),
+  passportBackUrl: zod.string().nullish(),
+});
+
+/**
+ * @summary List all applications (admin only)
+ */
+export const listApplicationsQueryPageDefault = 1;
+export const listApplicationsQueryLimitDefault = 20;
+
+export const ListApplicationsQueryParams = zod.object({
+  page: zod.coerce.number().default(listApplicationsQueryPageDefault),
+  limit: zod.coerce.number().default(listApplicationsQueryLimitDefault),
+  status: zod
+    .enum(["pending", "processing", "approved", "rejected"])
+    .optional(),
+});
+
+export const ListApplicationsResponse = zod.object({
+  applications: zod.array(
+    zod.object({
+      id: zod.number(),
+      fullName: zod.string(),
+      mobile: zod.string(),
+      countryCode: zod.string(),
+      email: zod.string(),
+      visaType: zod.string(),
+      destination: zod.string(),
+      passportPhotoUrl: zod.string().nullish(),
+      passportFrontUrl: zod.string().nullish(),
+      passportBackUrl: zod.string().nullish(),
+      status: zod.enum(["pending", "processing", "approved", "rejected"]),
+      applicationNumber: zod.string(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+  total: zod.number(),
+  page: zod.number(),
+  totalPages: zod.number(),
+});
+
+/**
+ * @summary Get a single application
+ */
+export const GetApplicationParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const GetApplicationResponse = zod.object({
+  id: zod.number(),
+  fullName: zod.string(),
+  mobile: zod.string(),
+  countryCode: zod.string(),
+  email: zod.string(),
+  visaType: zod.string(),
+  destination: zod.string(),
+  passportPhotoUrl: zod.string().nullish(),
+  passportFrontUrl: zod.string().nullish(),
+  passportBackUrl: zod.string().nullish(),
+  status: zod.enum(["pending", "processing", "approved", "rejected"]),
+  applicationNumber: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Update application status
+ */
+export const UpdateApplicationStatusParams = zod.object({
+  id: zod.coerce.number(),
+});
+
+export const UpdateApplicationStatusBody = zod.object({
+  status: zod.enum(["pending", "processing", "approved", "rejected"]),
+});
+
+export const UpdateApplicationStatusResponse = zod.object({
+  id: zod.number(),
+  fullName: zod.string(),
+  mobile: zod.string(),
+  countryCode: zod.string(),
+  email: zod.string(),
+  visaType: zod.string(),
+  destination: zod.string(),
+  passportPhotoUrl: zod.string().nullish(),
+  passportFrontUrl: zod.string().nullish(),
+  passportBackUrl: zod.string().nullish(),
+  status: zod.enum(["pending", "processing", "approved", "rejected"]),
+  applicationNumber: zod.string(),
+  createdAt: zod.string(),
+  updatedAt: zod.string(),
+});
+
+/**
+ * @summary Admin login
+ */
+export const AdminLoginBody = zod.object({
+  password: zod.string(),
+});
+
+export const AdminLoginResponse = zod.object({
+  success: zod.boolean(),
+  token: zod.string(),
+  message: zod.string(),
+});
+
+/**
+ * @summary Get admin dashboard stats
+ */
+export const GetAdminStatsResponse = zod.object({
+  totalApplications: zod.number(),
+  pendingApplications: zod.number(),
+  approvedApplications: zod.number(),
+  rejectedApplications: zod.number(),
+  totalVisitors: zod.number(),
+  todayVisitors: zod.number(),
+  successRate: zod.number(),
+  recentApplications: zod.array(
+    zod.object({
+      id: zod.number(),
+      fullName: zod.string(),
+      mobile: zod.string(),
+      countryCode: zod.string(),
+      email: zod.string(),
+      visaType: zod.string(),
+      destination: zod.string(),
+      passportPhotoUrl: zod.string().nullish(),
+      passportFrontUrl: zod.string().nullish(),
+      passportBackUrl: zod.string().nullish(),
+      status: zod.enum(["pending", "processing", "approved", "rejected"]),
+      applicationNumber: zod.string(),
+      createdAt: zod.string(),
+      updatedAt: zod.string(),
+    }),
+  ),
+});
+
+/**
+ * @summary Track a page visitor
+ */
+export const TrackVisitorResponse = zod.object({
+  totalVisitors: zod.number(),
+});

@@ -8,3 +8,110 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface ErrorResponse {
+  error: string;
+  message?: string;
+}
+
+export type ApplicationStatus =
+  (typeof ApplicationStatus)[keyof typeof ApplicationStatus];
+
+export const ApplicationStatus = {
+  pending: "pending",
+  processing: "processing",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface Application {
+  id: number;
+  fullName: string;
+  mobile: string;
+  countryCode: string;
+  email: string;
+  visaType: string;
+  destination: string;
+  passportPhotoUrl?: string | null;
+  passportFrontUrl?: string | null;
+  passportBackUrl?: string | null;
+  status: ApplicationStatus;
+  applicationNumber: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CreateApplicationBody {
+  /** @minLength 2 */
+  fullName: string;
+  mobile: string;
+  countryCode: string;
+  email: string;
+  visaType: string;
+  destination: string;
+  passportPhotoUrl?: string | null;
+  passportFrontUrl?: string | null;
+  passportBackUrl?: string | null;
+}
+
+export type UpdateApplicationStatusBodyStatus =
+  (typeof UpdateApplicationStatusBodyStatus)[keyof typeof UpdateApplicationStatusBodyStatus];
+
+export const UpdateApplicationStatusBodyStatus = {
+  pending: "pending",
+  processing: "processing",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
+
+export interface UpdateApplicationStatusBody {
+  status: UpdateApplicationStatusBodyStatus;
+}
+
+export interface ApplicationList {
+  applications: Application[];
+  total: number;
+  page: number;
+  totalPages: number;
+}
+
+export interface AdminLoginBody {
+  password: string;
+}
+
+export interface AdminLoginResponse {
+  success: boolean;
+  token: string;
+  message: string;
+}
+
+export interface AdminStats {
+  totalApplications: number;
+  pendingApplications: number;
+  approvedApplications: number;
+  rejectedApplications: number;
+  totalVisitors: number;
+  todayVisitors: number;
+  successRate: number;
+  recentApplications: Application[];
+}
+
+export interface VisitorResponse {
+  totalVisitors: number;
+}
+
+export type ListApplicationsParams = {
+  page?: number;
+  limit?: number;
+  status?: ListApplicationsStatus;
+};
+
+export type ListApplicationsStatus =
+  (typeof ListApplicationsStatus)[keyof typeof ListApplicationsStatus];
+
+export const ListApplicationsStatus = {
+  pending: "pending",
+  processing: "processing",
+  approved: "approved",
+  rejected: "rejected",
+} as const;
