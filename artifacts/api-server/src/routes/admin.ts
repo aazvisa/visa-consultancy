@@ -5,6 +5,8 @@ import { AdminLoginBody } from "@workspace/api-zod";
 
 const router: IRouter = Router();
 
+const ADMIN_USERNAME = "Abhishek AAZ VISA";
+const ADMIN_EMAIL = "info.aazvisa@gmail.com";
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "AAZ@2024Admin";
 const ADMIN_TOKEN = "aaz-admin-secret-token-2024";
 
@@ -15,13 +17,18 @@ router.post("/admin/login", async (req, res): Promise<void> => {
     return;
   }
 
-  if (parsed.data.password !== ADMIN_PASSWORD) {
-    res.status(401).json({ success: false, token: "", message: "Invalid credentials" });
+  const { username, email, password } = parsed.data;
+  const usernameOk = username.trim().toLowerCase() === ADMIN_USERNAME.toLowerCase();
+  const emailOk = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
+  const passwordOk = password === ADMIN_PASSWORD;
+
+  if (!usernameOk || !emailOk || !passwordOk) {
+    res.status(401).json({ success: false, token: "", message: "Access denied. Owner only." });
     return;
   }
 
-  req.log.info("Admin logged in");
-  res.json({ success: true, token: ADMIN_TOKEN, message: "Login successful" });
+  req.log.info("Admin (owner) logged in");
+  res.json({ success: true, token: ADMIN_TOKEN, message: "Welcome back, Abhishek!" });
 });
 
 router.get("/admin/stats", async (req, res): Promise<void> => {

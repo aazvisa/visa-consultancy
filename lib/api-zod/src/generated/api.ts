@@ -128,6 +128,8 @@ export const UpdateApplicationStatusResponse = zod.object({
  * @summary Admin login
  */
 export const AdminLoginBody = zod.object({
+  username: zod.string(),
+  email: zod.string(),
   password: zod.string(),
 });
 

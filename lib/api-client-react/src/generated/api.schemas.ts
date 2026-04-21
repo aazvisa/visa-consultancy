@@ -76,6 +76,8 @@ export interface ApplicationList {
 }
 
 export interface AdminLoginBody {
+  username: string;
+  email: string;
   password: string;
 }
 

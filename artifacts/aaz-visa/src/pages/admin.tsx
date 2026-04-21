@@ -11,29 +11,38 @@ import { Loader2 } from "lucide-react";
 
 export default function Admin() {
   const [token, setToken] = useState(localStorage.getItem("adminToken") || "");
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const { toast } = useToast();
-  
+
   const loginMutation = useAdminLogin();
-  
+
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
     loginMutation.mutate(
-      { data: { password } },
+      { data: { username, email, password } },
       {
         onSuccess: (res) => {
           if (res.success) {
             setToken(res.token);
             localStorage.setItem("adminToken", res.token);
+            toast({ title: res.message || "Welcome back!" });
+          } else {
+            toast({
+              title: "Access Denied",
+              description: "Owner only. Please check your credentials.",
+              variant: "destructive",
+            });
           }
         },
         onError: () => {
           toast({
-            title: "Login Failed",
-            description: "Invalid admin password.",
-            variant: "destructive"
+            title: "Access Denied",
+            description: "Owner only. Please check your credentials.",
+            variant: "destructive",
           });
-        }
+        },
       }
     );
   };
@@ -45,26 +54,65 @@ export default function Admin() {
 
   if (!token) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardHeader>
-            <CardTitle className="text-center text-2xl text-gradient-gold">AAZ Admin Panel</CardTitle>
+      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md border-2 border-amber-400/30 shadow-2xl">
+          <CardHeader className="space-y-2">
+            <div className="mx-auto w-14 h-14 rounded-full bg-gradient-to-br from-amber-400 to-yellow-600 flex items-center justify-center text-2xl font-bold text-slate-900">
+              AA
+            </div>
+            <CardTitle className="text-center text-2xl text-gradient-gold">
+              AAZ VISA Owner Panel
+            </CardTitle>
+            <p className="text-center text-sm text-muted-foreground">
+              Private access — Abhishek Ahirwar only
+            </p>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleLogin} className="space-y-4">
-              <div>
+            <form onSubmit={handleLogin} className="space-y-3">
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-muted-foreground">Username</label>
                 <Input
-                  type="password"
-                  placeholder="Enter Admin Password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full"
+                  type="text"
+                  placeholder="Abhishek AAZ VISA"
+                  value={username}
+                  onChange={(e) => setUsername(e.target.value)}
+                  autoComplete="username"
+                  required
                 />
               </div>
-              <Button type="submit" className="w-full" disabled={loginMutation.isPending}>
-                {loginMutation.isPending ? <Loader2 className="animate-spin mr-2" /> : null}
-                Login
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-muted-foreground">Email</label>
+                <Input
+                  type="email"
+                  placeholder="info.aazvisa@gmail.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  autoComplete="email"
+                  required
+                />
+              </div>
+              <div className="space-y-1">
+                <label className="text-xs font-medium text-muted-foreground">Password</label>
+                <Input
+                  type="password"
+                  placeholder="Enter your password"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete="current-password"
+                  required
+                />
+              </div>
+              <Button
+                type="submit"
+                className="w-full bg-gradient-to-r from-amber-500 to-yellow-600 text-slate-900 font-semibold hover:opacity-90"
+                disabled={loginMutation.isPending}
+              >
+                {loginMutation.isPending ? <Loader2 className="animate-spin mr-2 w-4 h-4" /> : null}
+                Sign In
               </Button>
+              <p className="text-center text-[11px] text-muted-foreground pt-2">
+                Unauthorized access is prohibited.
+              </p>
             </form>
           </CardContent>
         </Card>
