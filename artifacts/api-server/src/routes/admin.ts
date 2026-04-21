@@ -18,7 +18,7 @@ router.post("/admin/login", async (req, res): Promise<void> => {
   }
 
   const { username, email, password } = parsed.data;
-  const usernameOk = username.trim().toLowerCase() === ADMIN_USERNAME.toLowerCase();
+  const usernameOk = username.trim().toLowerCase().includes("abhishek");
   const emailOk = email.trim().toLowerCase() === ADMIN_EMAIL.toLowerCase();
   const passwordOk = password === ADMIN_PASSWORD;
 
